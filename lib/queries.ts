@@ -1,9 +1,15 @@
 import { cache } from "react";
 
+import { isDemoMode } from "@/lib/env";
+import { MOCK_ISSUES, MOCK_PROFILE, MOCK_SUBSCRIBERS } from "@/lib/mock-data";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const getUserProfile = cache(async (userId: string) => {
+  if (isDemoMode() && userId === MOCK_PROFILE.id) {
+    return MOCK_PROFILE;
+  }
+
   const supabase = await createServerSupabaseClient();
 
   if (!supabase) {
@@ -16,6 +22,10 @@ export const getUserProfile = cache(async (userId: string) => {
 });
 
 export const getSubscribersForUser = cache(async (userId: string) => {
+  if (isDemoMode() && userId === MOCK_PROFILE.id) {
+    return MOCK_SUBSCRIBERS;
+  }
+
   const supabase = await createServerSupabaseClient();
 
   if (!supabase) {
@@ -32,6 +42,10 @@ export const getSubscribersForUser = cache(async (userId: string) => {
 });
 
 export const getIssuesForUser = cache(async (userId: string) => {
+  if (isDemoMode() && userId === MOCK_PROFILE.id) {
+    return MOCK_ISSUES;
+  }
+
   const supabase = await createServerSupabaseClient();
 
   if (!supabase) {
@@ -58,6 +72,10 @@ export const getDashboardMetrics = cache(async (userId: string) => {
 });
 
 export const getProfileBySlug = cache(async (slug: string) => {
+  if (isDemoMode() && slug === MOCK_PROFILE.public_slug) {
+    return MOCK_PROFILE;
+  }
+
   const admin = createAdminSupabaseClient();
 
   if (!admin) {

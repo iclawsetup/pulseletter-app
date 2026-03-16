@@ -20,6 +20,7 @@ Pulseletter is now a real Next.js App Router micro SaaS baseline for fitness inf
 ## Local setup
 Detailed bootstrap instructions are in [SETUP.md](/home/luiz/.openclaw/workspace/pulseletter-app/SETUP.md).
 
+### Fastest path: local demo mode
 1. Install dependencies:
 ```bash
 npm install
@@ -28,16 +29,24 @@ npm install
 ```bash
 cp .env.example .env.local
 ```
-3. Create a Supabase project and run the SQL in [supabase/schema.sql](/home/luiz/.openclaw/workspace/pulseletter-app/supabase/schema.sql).
-4. In Supabase Auth, set the site URL to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` as a redirect URL.
-5. Fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
-6. The first time a user signs in, the SQL trigger will create a `creator_profiles` row with a `public_slug`.
-7. Share `/c/<public_slug>` to capture subscribers into that creator workspace.
-5. Optionally set `RESEND_API_KEY` and `RESEND_AUDIENCE_ID` for future provider wiring.
-6. Start the app:
+3. Keep `NEXT_PUBLIC_DEMO_MODE=true` in `.env.local`.
+4. Start the app:
 ```bash
 npm run dev
 ```
+5. Open `http://localhost:3000`, then use:
+- `/login` for the demo entry
+- `/dashboard` for the mocked creator workspace
+- `/c/maya-strength` for the public signup flow demo
+
+### Real Supabase setup
+1. Create a Supabase project and run the SQL in [supabase/schema.sql](/home/luiz/.openclaw/workspace/pulseletter-app/supabase/schema.sql).
+2. In Supabase Auth, set the site URL to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` as a redirect URL.
+3. Fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+4. Set `NEXT_PUBLIC_DEMO_MODE=false`.
+5. The first time a user signs in, the SQL trigger will create a `creator_profiles` row with a `public_slug`.
+6. Share `/c/<public_slug>` to capture subscribers into that creator workspace.
+7. Optionally set `RESEND_API_KEY` and `RESEND_AUDIENCE_ID` for future provider wiring.
 
 ## Build
 ```bash

@@ -10,7 +10,26 @@ npm install
 cp .env.example .env.local
 ```
 
-Fill in:
+### Option A: Run the full local mock mode first
+Keep this line enabled in `.env.local`:
+- `NEXT_PUBLIC_DEMO_MODE=true`
+
+Then just run:
+```bash
+npm run dev
+```
+
+Demo entry points:
+- `/`
+- `/login`
+- `/dashboard`
+- `/c/maya-strength`
+
+This mode gives you a mocked creator account, seeded subscribers, seeded issues, and simulated form saves without Supabase or Resend.
+
+### Option B: Switch to the real backend later
+Set:
+- `NEXT_PUBLIC_DEMO_MODE=false`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
@@ -33,7 +52,7 @@ Optional for the future email send path:
 npm run dev
 ```
 
-## 5. Bootstrap a creator workspace
+## 5. Bootstrap a creator workspace (real mode)
 1. Open `/login`.
 2. Request a magic link.
 3. Complete sign-in from the email.

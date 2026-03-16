@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getAppUrl, hasSupabaseEnv } from "@/lib/env";
+import { getAppUrl, hasSupabaseEnv, isDemoMode } from "@/lib/env";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -27,6 +27,10 @@ async function getAuthenticatedUser() {
 }
 
 export async function requestMagicLinkAction(formData: FormData) {
+  if (isDemoMode()) {
+    redirect("/login?sent=1&demo=1");
+  }
+
   if (!hasSupabaseEnv()) {
     redirect("/login");
   }
@@ -60,10 +64,14 @@ export async function signOutAction() {
     await supabase.auth.signOut();
   }
 
-  redirect("/login");
+  redirect(isDemoMode() ? "/login?demo=1" : "/login");
 }
 
 export async function addDashboardSubscriberAction(formData: FormData) {
+  if (isDemoMode()) {
+    redirect("/dashboard?demoSaved=subscriber");
+  }
+
   const { supabase, user } = await getAuthenticatedUser();
 
   if (!supabase || !user) {
@@ -79,7 +87,8 @@ export async function addDashboardSubscriberAction(formData: FormData) {
     redirect("/dashboard");
   }
 
-  await supabase.from("subscribers").insert({
+  const subscribersTable: any = supabase.from("subscribers");
+  await subscribersTable.insert({
     creator_id: user.id,
     name,
     email,
@@ -91,6 +100,11 @@ export async function addDashboardSubscriberAction(formData: FormData) {
 }
 
 export async function createIssueAction(formData: FormData) {
+  if (isDemoMode()) {
+    const status = getString(formData, "status") === "published" ? "published" : "draft";
+    redirect(`/dashboard?demoSaved=${status}`);
+  }
+
   const { supabase, user } = await getAuthenticatedUser();
 
   if (!supabase || !user) {
@@ -106,7 +120,8 @@ export async function createIssueAction(formData: FormData) {
     redirect("/dashboard");
   }
 
-  await supabase.from("newsletter_issues").insert({
+  const issuesTable: any = supabase.from("newsletter_issues");
+  await issuesTable.insert({
     creator_id: user.id,
     subject,
     preview_text: previewText || null,
@@ -119,6 +134,12 @@ export async function createIssueAction(formData: FormData) {
 }
 
 export async function addPublicSubscriberAction(formData: FormData) {
+  const slug = getString(formData, "slug");
+
+  if (isDemoMode()) {
+    redirect(`/c/${slug}?subscribed=1&demo=1`);
+  }
+
   const admin = createAdminSupabaseClient();
 
   if (!admin) {
@@ -128,23 +149,23 @@ export async function addPublicSubscriberAction(formData: FormData) {
   const name = getString(formData, "name");
   const email = getString(formData, "email");
   const source = getString(formData, "source");
-  const slug = getString(formData, "slug");
 
   if (!name || !email || !source || !slug) {
     redirect("/");
   }
 
-  const { data: profile } = await admin
+  const { data: profile } = (await admin
     .from("creator_profiles")
     .select("id, public_slug")
     .eq("public_slug", slug)
-    .maybeSingle();
+    .maybeSingle()) as { data: any };
 
   if (!profile) {
     redirect("/");
   }
 
-  await admin.from("subscribers").insert({
+  const subscribersTable: any = admin.from("subscribers");
+  await subscribersTable.insert({
     creator_id: profile.id,
     name,
     email,

@@ -6,7 +6,12 @@ const env = {
   resendApiKey: process.env.RESEND_API_KEY,
   resendAudienceId: process.env.RESEND_AUDIENCE_ID,
   resendFromEmail: process.env.RESEND_FROM_EMAIL ?? "Pulseletter <hello@example.com>",
+  demoMode: process.env.NEXT_PUBLIC_DEMO_MODE === "true",
 };
+
+export function isDemoMode() {
+  return env.demoMode;
+}
 
 export function hasSupabaseEnv() {
   return Boolean(env.supabaseUrl && env.supabaseAnonKey);

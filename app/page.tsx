@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-import { hasSupabaseEnv, hasServiceRoleEnv } from "@/lib/env";
+import { hasSupabaseEnv, hasServiceRoleEnv, isDemoMode } from "@/lib/env";
 
 export default function HomePage() {
   const isConfigured = hasSupabaseEnv() && hasServiceRoleEnv();
+  const demoMode = isDemoMode();
 
   return (
     <main className="shell">
@@ -19,16 +20,19 @@ export default function HomePage() {
           </div>
           <div className="actions">
             <Link href="/login" className="button">
-              Launch your dashboard
+              {demoMode ? "Launch demo dashboard" : "Launch your dashboard"}
             </Link>
             <a href="#capture" className="button-ghost">
               Preview subscriber capture
             </a>
           </div>
+          {demoMode ? (
+            <div className="success">Demo mode enabled: no external keys required for a full mocked workflow review.</div>
+          ) : null}
           <div className="feature-grid">
             <div className="hero-card">
               <strong>Persistent audience</strong>
-              <p>Subscribers and issues live in Supabase, not in mock JSON.</p>
+              <p>{demoMode ? "Seeded demo subscribers and issues let you review the workflow instantly." : "Subscribers and issues live in Supabase, not in mock JSON."}</p>
             </div>
             <div className="hero-card">
               <strong>Lean creator workflow</strong>
@@ -55,8 +59,8 @@ export default function HomePage() {
         <h2>Minimal surface area, real product foundations.</h2>
         <div className="feature-grid">
           <article className="card">
-            <h3>Supabase auth</h3>
-            <p>Magic-link sign-in with middleware-backed sessions and creator-scoped access.</p>
+            <h3>{demoMode ? "Demo auth flow" : "Supabase auth"}</h3>
+            <p>{demoMode ? "Jump into a mocked creator workspace locally, then swap to Supabase when ready." : "Magic-link sign-in with middleware-backed sessions and creator-scoped access."}</p>
           </article>
           <article className="card">
             <h3>Subscriber persistence</h3>
@@ -98,7 +102,7 @@ export default function HomePage() {
           Pulseletter creates a creator-scoped capture URL at `/c/[public_slug]`. Share that page in a bio,
           on a challenge funnel, or anywhere you need a clean mobile-first subscriber form.
         </p>
-        {!isConfigured ? (
+        {!isConfigured && !demoMode ? (
           <div className="warning">
             Add the Supabase anon and service role keys from `.env.example` to enable creator signup pages and real public subscriber capture.
           </div>
@@ -112,14 +116,16 @@ export default function HomePage() {
             <br />
             3. Subscribers join through `/c/[slug]` and land directly in the creator dashboard.
           </p>
-          <Link href="/login" className="button">
-            Create a creator workspace
+          <Link href={demoMode ? "/c/maya-strength" : "/login"} className="button">
+            {demoMode ? "Open demo signup page" : "Create a creator workspace"}
           </Link>
         </div>
       </section>
 
       <p className="footer-note">
-        Pulseletter is a clean baseline for a micro SaaS, not a mockup. Configure Supabase and extend from there.
+        {demoMode
+          ? "Pulseletter is running in local demo mode so you can test the workflow before wiring Supabase."
+          : "Pulseletter is a clean baseline for a micro SaaS, not a mockup. Configure Supabase and extend from there."}
       </p>
     </main>
   );

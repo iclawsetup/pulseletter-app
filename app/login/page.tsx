@@ -1,13 +1,14 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { requestMagicLinkAction } from "@/lib/actions";
-import { hasSupabaseEnv } from "@/lib/env";
+import { hasSupabaseEnv, isDemoMode } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string }>;
+  searchParams: Promise<{ sent?: string; demo?: string }>;
 }) {
   const supabase = await createServerSupabaseClient();
   const {
@@ -17,6 +18,31 @@ export default async function LoginPage({
 
   if (user) {
     redirect("/dashboard");
+  }
+
+  if (isDemoMode()) {
+    return (
+      <main className="shell">
+        <section className="panel auth-panel">
+          <span className="eyebrow">Demo mode</span>
+          <h1>Explore Pulseletter without external keys.</h1>
+          <p>
+            This local demo skips real auth and gives you a mocked creator workspace so you can test the product flow first.
+          </p>
+          {resolvedSearchParams.demo === "1" ? (
+            <div className="success">Demo mode is active. You can jump straight into the mocked dashboard.</div>
+          ) : null}
+          <div className="actions">
+            <Link href="/dashboard" className="button">
+              Enter demo dashboard
+            </Link>
+            <Link href="/c/maya-strength" className="button-ghost">
+              Open public signup demo
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   return (

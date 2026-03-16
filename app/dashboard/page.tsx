@@ -5,7 +5,8 @@ import {
   createIssueAction,
   signOutAction,
 } from "@/lib/actions";
-import { hasSupabaseEnv } from "@/lib/env";
+import { hasSupabaseEnv, isDemoMode } from "@/lib/env";
+import { MOCK_PROFILE } from "@/lib/mock-data";
 import {
   getDashboardMetrics,
   getIssuesForUser,
@@ -14,10 +15,16 @@ import {
 } from "@/lib/queries";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ demoSaved?: string }>;
+}) {
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const demoMode = isDemoMode();
   const supabase = await createServerSupabaseClient();
 
-  if (!hasSupabaseEnv() || !supabase) {
+  if (!demoMode && (!hasSupabaseEnv() || !supabase)) {
     return (
       <main className="shell">
         <section className="panel dashboard-hero">
@@ -32,9 +39,9 @@ export default async function DashboardPage() {
     );
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = demoMode
+    ? { id: MOCK_PROFILE.id }
+    : (await supabase!.auth.getUser()).data.user;
 
   if (!user) {
     redirect("/login");
@@ -55,6 +62,14 @@ export default async function DashboardPage() {
         <p>
           Manage your audience, capture new leads, and keep your next newsletter issue moving without leaving the same screen.
         </p>
+        {demoMode ? (
+          <div className="success">
+            Demo mode is active. Forms simulate saves so you can review the workflow without Supabase keys.
+          </div>
+        ) : null}
+        {resolvedSearchParams.demoSaved ? (
+          <div className="success">Demo action complete: {resolvedSearchParams.demoSaved} saved.</div>
+        ) : null}
         {profile?.public_slug ? (
           <div className="card">
             <strong>Public signup page</strong>
